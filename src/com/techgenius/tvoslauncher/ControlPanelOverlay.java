@@ -518,7 +518,7 @@ public final class ControlPanelOverlay {
         }
         if (isItemEnabled(c, ITEM_MAINTENANCE)) {
             capsules.add(new CapsuleSpec("refresh", I18n.resourceString(c, R.string.maintenance_title),
-                    () -> maintenanceState(c), v -> runMaintenance(c), v -> {
+                    () -> maintenanceState(c), v -> runMaintenance(c, v), v -> {
                         // Hold OK: edit the apps Maintenance must leave alone.
                         dismissAll(c);
                         startExternal(c, new Intent(c, SettingsActivity.class)
@@ -1995,7 +1995,7 @@ public final class ControlPanelOverlay {
     }
 
     /** One press: force quit every running unprotected app, then clear all app caches. */
-    public static void runMaintenance(final Context c) {
+    public static void runMaintenance(final Context c, final View tile) {
         final Context app = c.getApplicationContext();
         Toast.makeText(app, I18n.resourceString(c, R.string.maintenance_subtitle_running), Toast.LENGTH_SHORT).show();
         MaintenanceClean.run(c, (ok, stopped, freedMb, code) -> {
@@ -2012,7 +2012,24 @@ public final class ControlPanelOverlay {
                 msg = I18n.resourceString(c, R.string.maintenance_error);
             }
             Toast.makeText(app, msg, Toast.LENGTH_LONG).show();
+            // The tile only re-reads its subtitle on click, so swap "Cleaning..." for the result here.
+            if (tile != null && tile.isAttachedToWindow()) {
+                TextView sub = lastTextView(tile);
+                if (sub != null) sub.setText(maintenanceState(c));
+            }
         });
+    }
+
+    /** The subtitle of a capsule tile: its last TextView (title first, subtitle second). */
+    private static TextView lastTextView(View v) {
+        if (v instanceof TextView) return (TextView) v;
+        if (!(v instanceof ViewGroup)) return null;
+        ViewGroup g = (ViewGroup) v;
+        for (int i = g.getChildCount() - 1; i >= 0; i--) {
+            TextView t = lastTextView(g.getChildAt(i));
+            if (t != null) return t;
+        }
+        return null;
     }
 
     public static void cleanMemory(Context c) {

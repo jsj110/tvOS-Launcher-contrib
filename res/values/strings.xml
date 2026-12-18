@@ -1204,9 +1204,9 @@
     <string name="control_item_memory" formatted="false">"Memory / Recent Apps"</string>
     <string name="control_item_maintenance">"Maintenance"</string>
     <string name="maintenance_title">"Maintenance"</string>
-    <string name="maintenance_subtitle_idle">"Quit apps, clear caches"</string>
+    <string name="maintenance_subtitle_idle">"Clean up apps"</string>
     <string name="maintenance_subtitle_running">"Cleaning…"</string>
-    <string name="maintenance_subtitle_last">"Last: %1$d apps, %2$d MB"</string>
+    <string name="maintenance_subtitle_last">"%1$d apps · %2$d MB"</string>
     <string name="maintenance_done">"Closed %1$d apps and cleared caches (%2$d MB freed)"</string>
     <string name="maintenance_done_no_size">"Closed %1$d apps and cleared caches"</string>
     <string name="maintenance_busy">"Maintenance is already running"</string>
