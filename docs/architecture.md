@@ -29,6 +29,7 @@ source (Nayuki, MIT) under `src/io/nayuki/qrcodegen`.
 | `WeatherView.java`, `WeatherIcons.java` | Weather overview card and forecast panel (drawn in code), multicolour weather icons |
 | `Clicks.java` | Navigation sounds (Android TV system sound effects at 60%) |
 | `PowerService.java` | Accessibility service the user turns on: sleep (Power Off / Sleep Timer) where device admin is unavailable; Force stop for Clean |
+| `MaintenanceClean.java` | Maintenance tile: force-quit running apps (minus the protected list) and `pm trim-caches` through `LocalAdb`; protected-app storage |
 | `AirPlayGuard.java` | Keeps the AirPlay receiver app visible: mDNS check, restart via its settings / start-up receivers |
 | `Glyphs.java` | Line glyphs drawn in code (Control Center, Presentation tile, inputs, refresh) |
 | `Ui.java` | Resolution-based sizing (960×540 design grid), fonts |

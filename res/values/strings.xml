@@ -1202,6 +1202,20 @@
     <string name="presentation_video_missing_media">Video slide is missing media</string>
     <string name="presentation_image_missing_media">Image slide is missing media</string>
     <string name="control_item_memory" formatted="false">"Memory / Recent Apps"</string>
+    <string name="control_item_maintenance">"Maintenance"</string>
+    <string name="maintenance_title">"Maintenance"</string>
+    <string name="maintenance_subtitle_idle">"Quit apps, clear caches"</string>
+    <string name="maintenance_subtitle_running">"Cleaning…"</string>
+    <string name="maintenance_subtitle_last">"Last: %1$d apps, %2$d MB"</string>
+    <string name="maintenance_done">"Closed %1$d apps and cleared caches (%2$d MB freed)"</string>
+    <string name="maintenance_done_no_size">"Closed %1$d apps and cleared caches"</string>
+    <string name="maintenance_busy">"Maintenance is already running"</string>
+    <string name="maintenance_need_adb">"Maintenance needs ADB access. Grant it again in Settings › Advanced › ADB operating mode."</string>
+    <string name="maintenance_error">"Maintenance could not finish. Try again."</string>
+    <string name="maintenance_protected_title">"Maintenance Protected Apps"</string>
+    <string name="maintenance_protected_hint">"Maintenance never quits these apps. Your home screen, keyboard and accessibility apps start protected. Press OK to change."</string>
+    <string name="maintenance_protected_count">"%1$d apps"</string>
+    <string name="maintenance_status_protected">"Protected"</string>
     <string name="control_item_audio" formatted="false">"Audio Output"</string>
     <string name="control_item_ambient" formatted="false">"Ambient Mode / Lock Screen"</string>
     <string name="control_item_power" formatted="false">"Power Off / Screen Off"</string>

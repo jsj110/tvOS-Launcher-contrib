@@ -148,6 +148,9 @@ public class SettingsActivity extends Activity {
     private String cytManualFilterQuery = "";
     private int cytManualPage = 0;
 
+    /** Submenu id for Maintenance's protected apps; the Control Center tile opens it on a long press. */
+    static final String SUBMENU_MAINTENANCE_PROTECTED = "cp_maintenance_protected";
+
     private String resolvePageExtra(String pg) {
         if (pg == null || pg.isEmpty()) return LOOK_SCENES;
         if (INPUTS.equals(pg) || "cp".equalsIgnoreCase(pg) || "control_panel".equalsIgnoreCase(pg)) {
@@ -1735,6 +1738,11 @@ public class SettingsActivity extends Activity {
                 },
                 () -> openSubMenu("cp_notif_hidden_apps"));
 
+        row(I18n.resourceString(SettingsActivity.this, R.string.maintenance_protected_title),
+                () -> I18n.resourceString(SettingsActivity.this, R.string.maintenance_protected_count,
+                        MaintenanceClean.getProtected(this).size()),
+                () -> openSubMenu(SUBMENU_MAINTENANCE_PROTECTED));
+
         section(I18n.resourceString(SettingsActivity.this, R.string.text_inputs_app_on_dock));
         row(I18n.resourceString(SettingsActivity.this, R.string.text_show_inputs_app_on_dock),
                 () -> Inputs.showCard(this) ? I18n.resourceString(SettingsActivity.this, R.string.status_on) : I18n.resourceString(SettingsActivity.this, R.string.status_off),
@@ -1754,7 +1762,8 @@ public class SettingsActivity extends Activity {
                     ControlPanelOverlay.clearAllCustomActions(this);
                     ControlPanelOverlay.clearHiddenNotificationPackages(this);
                     for (ControlPanelOverlay.ControlPanelItem item : ControlPanelOverlay.ALL_CP_ITEMS) {
-                        ControlPanelOverlay.setItemEnabled(this, item.key, true);
+                        ControlPanelOverlay.setItemEnabled(this, item.key,
+                                ControlPanelOverlay.isItemDefaultEnabled(item.key));
                     }
                     rebuildMainRows();
                     showStatusMsg(I18n.resourceString(SettingsActivity.this, R.string.text_control_panel_actions_and_items_reset_to));
@@ -2610,6 +2619,8 @@ public class SettingsActivity extends Activity {
             subMenuControlPanelInputs();
         } else if ("cp_notif_hidden_apps".equals(subId)) {
             subMenuNotificationHiddenApps();
+        } else if (SUBMENU_MAINTENANCE_PROTECTED.equals(subId)) {
+            subMenuMaintenanceProtected();
         } else if ("applock_mgr".equals(subId)) {
             subMenuAppLock();
         } else if ("search_apps".equals(subId)) {
@@ -2820,6 +2831,26 @@ public class SettingsActivity extends Activity {
                     () -> {
                         boolean next = !PinLock.isAppLocked(this, pkg);
                         PinLock.setAppLocked(this, pkg, next);
+                        refreshAll();
+                    });
+        }
+    }
+
+    /** Apps the Maintenance tile must not force-quit; OK toggles each one. */
+    private void subMenuMaintenanceProtected() {
+        mainHeadView.setText(I18n.resourceString(SettingsActivity.this, R.string.maintenance_protected_title));
+        backSubMenuRow();
+        infoNote(I18n.resourceString(SettingsActivity.this, R.string.maintenance_protected_hint));
+        for (final String[] app : MaintenanceClean.listCandidateApps(this)) {
+            final String pkg = app[0];
+            row(app[1],
+                    () -> MaintenanceClean.getProtected(this).contains(pkg)
+                            ? I18n.resourceString(SettingsActivity.this, R.string.maintenance_status_protected)
+                            : I18n.resourceString(SettingsActivity.this, R.string.status_off),
+                    () -> {
+                        Set<String> keep = MaintenanceClean.getProtected(this);
+                        if (!keep.remove(pkg)) keep.add(pkg);
+                        MaintenanceClean.setProtected(this, keep);
                         refreshAll();
                     });
         }

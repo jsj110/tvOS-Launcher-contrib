@@ -1621,6 +1621,27 @@ final class LocalAdb {
         throw new Exception("PORT_CLOSED");
     }
 
+    /** Like {@link #execShellOutput} but with a caller-chosen read timeout (for slow commands such as pm trim-caches). */
+    static String execShellOutputLong(Context c, String shellCmd, int readTimeoutMs) throws Exception {
+        String[] hosts = {"127.0.0.1", localLanIp()};
+        Exception lastErr = null;
+        for (String h : hosts) {
+            if (h == null || h.isEmpty()) continue;
+            int port = resolveOpenPort(c, h, 600);
+            if (port <= 0) continue;
+            try {
+                String out = runShellCommandOutput(c, h, port, shellCmd, readTimeoutMs);
+                portReachable = true;
+                setPaired(c, true);
+                return out;
+            } catch (Exception e) {
+                lastErr = e;
+            }
+        }
+        if (lastErr != null) throw lastErr;
+        throw new Exception("PORT_CLOSED");
+    }
+
     /**
      * Runs each shell command in its own separate `shell:` stream over a single authenticated ADB socket
      * (matching CleanYourTV's rule: "Run pm commands one per shell call, chained commands may silently stop after the first").

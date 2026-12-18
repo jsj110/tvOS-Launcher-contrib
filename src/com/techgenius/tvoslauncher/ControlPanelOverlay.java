@@ -516,6 +516,17 @@ public final class ControlPanelOverlay {
             capsules.add(new CapsuleSpec("memory", I18n.resourceString(c, R.string.widget_cleanup_title),
                     () -> memoryState(c), null, true));
         }
+        if (isItemEnabled(c, ITEM_MAINTENANCE)) {
+            capsules.add(new CapsuleSpec("refresh", I18n.resourceString(c, R.string.maintenance_title),
+                    () -> maintenanceState(c), v -> runMaintenance(c), v -> {
+                        // Hold OK: edit the apps Maintenance must leave alone.
+                        dismissAll(c);
+                        startExternal(c, new Intent(c, SettingsActivity.class)
+                                .putExtra("page", SettingsActivity.CONTROL_PANEL)
+                                .putExtra("submenu", SettingsActivity.SUBMENU_MAINTENANCE_PROTECTED));
+                        return true;
+                    }, false));
+        }
         if (isItemEnabled(c, ITEM_DND)) {
             capsules.add(new CapsuleSpec("moon", I18n.resourceString(c, R.string.text_do_not_disturb),
                     () -> dndState(c), v -> toggleDnd(c), false));
@@ -1967,6 +1978,43 @@ public final class ControlPanelOverlay {
         }, 650L);
     }
 
+    /** Subtitle of the Maintenance tile: progress while running, otherwise the last result. */
+    public static String maintenanceState(Context c) {
+        if (MaintenanceClean.isRunning()) {
+            return I18n.resourceString(c, R.string.maintenance_subtitle_running);
+        }
+        String last = MaintenanceClean.lastSummary(c);
+        if (last != null && last.contains("|")) {
+            try {
+                String[] parts = last.split("\\|");
+                return I18n.resourceString(c, R.string.maintenance_subtitle_last,
+                        Integer.parseInt(parts[0]), Integer.parseInt(parts[1]));
+            } catch (Throwable ignored) { }
+        }
+        return I18n.resourceString(c, R.string.maintenance_subtitle_idle);
+    }
+
+    /** One press: force quit every running unprotected app, then clear all app caches. */
+    public static void runMaintenance(final Context c) {
+        final Context app = c.getApplicationContext();
+        Toast.makeText(app, I18n.resourceString(c, R.string.maintenance_subtitle_running), Toast.LENGTH_SHORT).show();
+        MaintenanceClean.run(c, (ok, stopped, freedMb, code) -> {
+            String msg;
+            if (ok) {
+                msg = freedMb > 0L
+                        ? I18n.resourceString(c, R.string.maintenance_done, stopped, (int) freedMb)
+                        : I18n.resourceString(c, R.string.maintenance_done_no_size, stopped);
+            } else if ("NOT_PAIRED".equals(code) || "ADB_UNAVAILABLE".equals(code)) {
+                msg = I18n.resourceString(c, R.string.maintenance_need_adb);
+            } else if ("BUSY".equals(code)) {
+                msg = I18n.resourceString(c, R.string.maintenance_busy);
+            } else {
+                msg = I18n.resourceString(c, R.string.maintenance_error);
+            }
+            Toast.makeText(app, msg, Toast.LENGTH_LONG).show();
+        });
+    }
+
     public static void cleanMemory(Context c) {
         cleanMemoryWithCallback(c, true, freedMb -> {
             String msg = freedMb > 0L
@@ -2089,6 +2137,7 @@ public final class ControlPanelOverlay {
     public static final String ITEM_WIFI = "wifi";
     public static final String ITEM_BLUETOOTH = "bluetooth";
     public static final String ITEM_MEMORY = "memory";
+    public static final String ITEM_MAINTENANCE = "maintenance";
     public static final String ITEM_DND = "dnd";
     public static final String ITEM_AUDIO = "audio";
     public static final String ITEM_TIMER = "timer";
@@ -2117,6 +2166,7 @@ public final class ControlPanelOverlay {
         new ControlPanelItem(ITEM_WIFI, R.string.text_wi_fi),
         new ControlPanelItem(ITEM_BLUETOOTH, R.string.text_bluetooth),
         new ControlPanelItem(ITEM_MEMORY, R.string.control_item_memory),
+        new ControlPanelItem(ITEM_MAINTENANCE, R.string.control_item_maintenance),
         new ControlPanelItem(ITEM_DND, R.string.text_do_not_disturb),
         new ControlPanelItem(ITEM_AUDIO, R.string.control_item_audio),
         new ControlPanelItem(ITEM_TIMER, R.string.text_sleep_timer_3ba051),
@@ -2146,7 +2196,12 @@ public final class ControlPanelOverlay {
 
     public static boolean isItemEnabled(Context c, String itemKey) {
         if (c == null || itemKey == null) return true;
-        return cpPrefs(c).getBoolean("item_enabled_" + itemKey, true);
+        return cpPrefs(c).getBoolean("item_enabled_" + itemKey, isItemDefaultEnabled(itemKey));
+    }
+
+    /** Every tile starts shown except Maintenance, which force-quits apps and so is opt-in. */
+    public static boolean isItemDefaultEnabled(String itemKey) {
+        return !ITEM_MAINTENANCE.equals(itemKey);
     }
 
     public static void setItemEnabled(Context c, String itemKey, boolean enabled) {

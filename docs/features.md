@@ -187,6 +187,7 @@ tile turns solid white.
 |---|---|
 | Power Off | Puts the TV to sleep (see [Permissions](#permissions)) |
 | Memory | Usage bar; OK closes the apps opened from Home since the last clean |
+| Maintenance | Off by default (Settings › Control Panel). OK force-quits every running app except protected ones, then clears all app caches over the launcher's local ADB link; hold OK to choose protected apps. Shows the last result |
 | Wi-Fi | Network name; opens Wi-Fi settings |
 | Do Not Disturb | On / off |
 | Audio | Current output; opens sound settings |
